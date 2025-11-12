@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue ReLeaf - Mission Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #1e3c72;
+    --accent: #38bdf8;
+    --bg: #f8fafc;
+    --panel: #fff;
+    --max-width: 1120px;
+    --rounded: 14px;
+    --card-shadow: 0 7px 24px rgba(30,44,72,0.13);
+}
+body {
+    background: var(--bg);
+    color: #232a35;
+    font-family: 'Inter', Arial, sans-serif;
+    margin: 0;
+}
+header {
+    background: var(--primary);
+    color: #fff;
+    padding: 18px 44px;
+    box-shadow: 0 2px 10px rgba(30,44,72,0.08);
+    position: sticky; top: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.logo { font-size: 1.63em; font-weight: 700; }
+nav ul { display: flex; gap: 28px; list-style: none; margin:0; padding:0;}
+nav ul li a {
+    color: #fff; text-decoration: none; font-weight: 500; font-size: 1.08em; padding: 6px 14px;
+    border-radius: var(--rounded); transition: background 0.21s, color 0.18s;
+}
+nav ul li a:hover,nav ul li a:focus { background: var(--accent); color: var(--primary); outline: none; }
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 18px;}
+
+.section { background: var(--panel); border-radius: var(--rounded); box-shadow: var(--card-shadow); margin:50px 0 56px; padding:50px 36px 30px; text-align: center; }
+.home-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 50px; flex-wrap: wrap; background:linear-gradient(100deg,#e6f1f8,#f8fafc 70%);
+    border-radius: var(--rounded); box-shadow: var(--card-shadow); padding:30px 0;
+}
+.home-img {
+    width: 340px; border-radius: 16px; box-shadow: 0 8px 32px #1e3c7235;
+    object-fit: cover; min-height: 220px;
+}
+.home-hero { text-align: left; min-width:320px; max-width:440px;}
+.home-hero h1 { font-size: 2.15em; font-weight: 700; color: var(--primary); margin-bottom: 14px; margin-top: 0;}
+.subtitle { font-size: 1.08em; color: #56617f; margin-bottom: 27px;}
+.home-actions { display: flex; gap: 18px; margin-top: 32px;}
+.login-btn { padding: 12px 32px; border-radius: 7px; font-size: 1.1em; font-weight: 600; border: none; background: var(--primary); color: #fff; cursor: pointer; transition: background 0.18s;}
+.login-btn.alt { background: var(--accent); color: var(--primary);}
+.login-btn:hover, .login-btn:focus { background: #2952a3; color: #e5efff; outline: none;}
+.login-btn.alt:hover, .login-btn.alt:focus { background: #29afe6;}
+.features-row { display: flex; gap: 36px; justify-content: center; align-items: stretch; margin-top: 28px;}
+.feature-card { background: #f4f7fc; border-radius: 12px; box-shadow: 0 3px 18px #1e3c7220; flex: 1 1 0; min-width: 180px; max-width: 220px; padding: 32px 17px 29px; display: flex; flex-direction:column;align-items:center;transition:box-shadow 0.18s, transform 0.16s;}
+.feature-card:hover, .feature-card:focus { box-shadow: 0 8px 32px #abd8fb31; transform: translateY(-3px) scale(1.025); outline: none;}
+.feature-icon { font-size: 2em; margin-bottom: 13px; color: var(--accent);}
+.feature-card h3 { font-size: 1.08em;color: var(--primary);font-weight: 600;margin-bottom:7px;}
+.feature-card p { color: #495572;font-size: 1em;margin-bottom:0;text-align:center;}
+.about, .login-card {margin:44px auto;max-width:620px;}
+.about h2 {color:var(--primary);}
+.about p {font-size:1.08em;color:#56617f;}
+
+.login-card {background:#fff;padding:38px 24px;border-radius:16px;box-shadow:0 7px 28px #1e3c7224;max-width:390px;margin:54px auto 0;}
+.login-card .lock {
+    font-size: 2.5em;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: block;
+}
+.login-card h2 {
+    color: var(--primary);
+    font-size: 1.09em;
+    margin-bottom: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+.login-instruction {
+    color: #64748b;
+    font-size: 1.01em;
+    margin-bottom: 20px;
+}
+.form-group {text-align:left;margin-bottom:18px;}
+label {font-weight:600;color:#2c374c;font-size:1.05em;margin-bottom:5px;display:block;}
+input[type="text"],input[type="password"]{width:100%;padding:10px 12px;font-size:1em;border:1px solid #e4e8ee;border-radius:6px;}
+input[type="text"]:focus,input[type="password"]:focus{border-color:var(--accent);outline:none;}
+.forgot {text-align:right;margin-top:5px;}
+.forgot a {color:var(--accent);text-decoration:none; font-size:0.96em;}
+.forgot a:hover {text-decoration:underline;}
+.error-message{color:#b91c1c;font-weight:600;min-height:18px;margin-top:7px;}
+footer { background: var(--primary); color: #c9d6ea; text-align: center; padding: 24px 0 16px; font-size: 0.92em; margin-top:44px;}
+@media (max-width:1200px){.container{max-width:97vw;}.features-row{gap:18px;}}
+@media (max-width:850px){.home-row{flex-direction:column;gap:32px;}.features-row{flex-direction:column;gap:18px;}.feature-card{max-width:none;}}
+@media (max-width:600px){header{padding:10px 8px;}.container,.section{padding:10px 2vw;}.home-img{width:92vw;max-width:340px;}.home-hero{max-width:96vw;}}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">Blue ReLeaf</div>
+    <nav>
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#login">Login/Register</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+    <!-- HOME WITH IMAGE AND HERO -->
+    <section class="section" style="margin-bottom:44px;">
+        <div class="home-row">
+            <img src="logo.png" alt="Blue ReLeaf Robot" class="home-img">
+            <div class="home-hero">
+                <h1>Reviving Water Bodies Sustainably</h1>
+                <div class="subtitle">Blue ReLeaf is your mission control system for eco-conscious automation.</div>
+                <div class="home-actions">
+                    <a href="#about" class="login-btn">Learn More</a>
+                    <a href="#login" class="login-btn alt">Login</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="section about" id="about">
+        <h2>About Blue ReLeaf</h2>
+        <p>Blue ReLeaf is a mission control platform designed to optimize robotics operations, monitor performance, and promote sustainability. Our system empowers operators, stakeholders, and administrators with real-time insights and secure access.</p>
+    </section>
+
+    <!-- FEATURES HORIZONTAL ROW -->
+    <section class="section" id="features" style="padding-top:22px;">
+        <h2>Key Features</h2>
+        <div class="features-row">
+            <div class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3>Real-time Monitoring</h3>
+                <p>Track robot performance and diagnostics instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Role-based Dashboards</h3>
+                <p>Custom views for operators, admins, and stakeholders.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure Access</h3>
+                <p>Encrypted login and session management for safety.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌱</div>
+                <h3>Sustainability Insights</h3>
+                <p>Analytics on energy usage and eco-friendly operations.</p>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- LOGIN CARD WITH SUGGESTIONS -->
+    <section class="login-card" id="login" aria-label="User login">
+        <span class="lock">🔒</span>
+        <h2>Login to Blue ReLeaf</h2>
+        <div class="login-instruction">Enter your credentials to access your personalized dashboard.</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required autocomplete="current-password">
+            </div>
+            <div class="forgot"><a href="#">Forgot password?</a></div>
+            <button type="submit" class="login-btn">Login</button>
+            <p style="margin-top:10px;">New user? <a href="#">Register here</a></p>
+            <div id="errorMsg" class="error-message" aria-live="assertive"></div>
+        </form>
+    </section>
+</main>
+
+<footer>
+    © 2025 Blue ReLeaf | <a href="mailto:info@bluereleaf.com" style="color:#637289;">info@bluereleaf.com</a>
+</footer>
+
+<script>
+// Login logic
+const validUsers = {
+    'pwd': { password: 'pwd123', dashboard: 'pwd_stakeholder.html' },
+    'operator': { password: 'operator123', dashboard: 'operator.html' },
+    'admin': { password: 'admin123', dashboard: 'admin.html' }
+};
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('errorMsg');
+    if (validUsers[username] && validUsers[username].password === password) {
+        localStorage.setItem('bluereleaf_user', JSON.stringify({
+            username: username,
+            loginTime: new Date().toISOString()
+        }));
+        window.location.href = validUsers[username].dashboard;
+    } else {
+        errorMsg.textContent = 'Invalid username or password!';
+    }
+});
+</script>
+</body>
+</html>

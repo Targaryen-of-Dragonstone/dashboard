@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Releaf - Commissioner Dashboard</title>
+    <style>
+        body {font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:linear-gradient(135deg,#1e3c72,#2a5298); color:#fff; padding:20px; min-height:100vh; margin-bottom:60px;}
+        .header {max-width:1800px; margin:0 auto 20px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.1); backdrop-filter:blur(10px); border:2px solid rgba(255,255,255,0.1); border-radius:15px; padding:15px 25px; box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+        .header-left {display:flex; align-items:center; gap:15px;}
+        h1 {font-size:1.8em; font-weight:bold;}
+        h1 span {color:#fbbf24;}
+        .header-right {display:flex; align-items:center; gap:20px;}
+        .role-badge {background:linear-gradient(135deg,#fbbf24,#f59e0b); padding:6px 12px; border-radius:20px; font-size:0.8em; font-weight:bold; color:#000;}
+        .user-section {display:flex; align-items:center; gap:15px; padding:0 15px; border-left:2px solid rgba(255,255,255,0.2);}
+        .user-label {font-size:0.75em; color:#cbd5e1; text-transform:uppercase; letter-spacing:1px;}
+        .user-name {font-size:1.1em; font-weight:bold; color:#fbbf24;}
+        .logout-btn {background:linear-gradient(135deg,#ef4444,#dc2626); border:none; color:#fff; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:0.9em; font-weight:600; transition:all 0.3s;}
+        .logout-btn:hover {transform:translateY(-2px); box-shadow:0 4px 12px rgba(239,68,68,0.4);}
+        .container {max-width:1800px; margin:0 auto;}
+        .title-section {margin-bottom:30px;}
+        .title-section h2 {font-size:2em; color:#fbbf24; margin-bottom:5px;}
+        .subtitle {color:#cbd5e1; font-size:0.95em;}
+        .fleet-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin-bottom:30px;}
+        .fleet-card {background:rgba(255,255,255,0.1); border-radius:15px; padding:25px; box-shadow:0 4px 20px rgba(0,0,0,0.3); backdrop-filter:blur(10px); border:2px solid rgba(255,255,255,0.1); transition:all 0.3s;}
+        .fleet-card:hover {border-color:#fbbf24; transform:translateY(-5px); box-shadow:0 8px 30px rgba(251,191,36,0.2);}
+        .fleet-card-icon {font-size:2.5em; margin-bottom:10px;}
+        .fleet-card-label {font-size:0.85em; color:#cbd5e1; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;}
+        .fleet-card-value {font-size:2.5em; font-weight:bold; color:#4ade80;}
+        .fleet-card-subtitle {font-size:0.9em; color:#94a3b8; margin-top:10px;}
+        .fleet-card.critical .fleet-card-value {color:#ef4444;}
+        .fleet-card.warning .fleet-card-value {color:#fbbf24;}
+        .robots-section {margin-bottom:30px;}
+        .robots-section h3 {font-size:1.5em; color:#38bdf8; margin-bottom:15px;}
+        .robots-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;}
+        .robot-card {background:rgba(255,255,255,0.1); border-radius:12px; padding:15px; border:2px solid rgba(255,255,255,0.1); transition:all 0.3s;}
+        .robot-card:hover {border-color:#38bdf8; background:rgba(255,255,255,0.15);}
+        .robot-header {display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+        .robot-name {font-size:1.1em; font-weight:bold; color:#38bdf8;}
+        .robot-status {padding:4px 8px; border-radius:5px; font-size:0.8em; font-weight:600;}
+        .robot-status.active {background:#4ade80; color:#000;}
+        .robot-status.maintenance {background:#fbbf24; color:#000;}
+        .robot-status.inactive {background:#ef4444; color:#fff;}
+        .robot-info {font-size:0.85em; color:#cbd5e1; line-height:1.6;}
+        .progress-bar {background:rgba(0,0,0,0.2); height:6px; border-radius:3px; overflow:hidden; margin-top:8px;}
+        .progress-fill {height:100%; background:linear-gradient(90deg,#4ade80,#22c55e); transition:width 0.3s;}
+        .alert-banner {background:linear-gradient(135deg,#fbbf24,#f59e0b); border:2px solid #fbbf24; border-radius:12px; padding:15px; margin-bottom:20px; display:flex; gap:15px; align-items:center;}
+        .alert-icon {font-size:1.5em;}
+        .alert-text {flex:1;}
+        .alert-title {font-weight:bold; color:#000; margin-bottom:3px;}
+        .alert-msg {color:#333; font-size:0.9em;}
+        .footer {position:fixed; bottom:0; left:0; right:0; text-align:center; padding:15px; background:rgba(0,0,0,0.3); font-size:0.85em; color:#94a3b8; border-top:1px solid rgba(255,255,255,0.1);}
+        @media (max-width:1200px) {.fleet-grid {grid-template-columns:repeat(2,1fr);} .robots-grid {grid-template-columns:1fr;}}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div style="font-size:1.8em;"><img src="logo.png" alt="Blue ReLeaf Logo" style="height:48px; width:auto; margin-right:8px; border-radius:12px; background:#fff;"></div>
+            <h1>Blue ReLeaf <span>Command Center</span></h1>
+        </div>
+        <div class="header-right">
+            <div class="role-badge">👨‍💼 PUBLIC WORKS DIIRECTOR</div>
+            <div class="user-section">
+                <div style="text-align:right;">
+                    <div class="user-label">Logged in as</div>
+                    <div class="user-name" id="username">--</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">🔐 Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="title-section">
+            <h2>🚀 Fleet Overview</h2>
+            <p class="subtitle">Real-time summary of all Blue Releaf robots in operation</p>
+        </div>
+
+        <!-- ALERT BANNER -->
+        <div class="alert-banner" id="alertBanner" style="display:none;">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-text">
+                <div class="alert-title" id="alertTitle">Maintenance Required</div>
+                <div class="alert-msg" id="alertMsg">1 robot requires immediate maintenance</div>
+            </div>
+        </div>
+
+        <!-- KEY METRICS -->
+        <div class="fleet-grid">
+            <div class="fleet-card">
+                <div class="fleet-card-icon">🤖</div>
+                <div class="fleet-card-label">Total Robots Deployed</div>
+                <div class="fleet-card-value" id="totalRobots">3</div>
+                <div class="fleet-card-subtitle">Fleet size</div>
+            </div>
+
+            <div class="fleet-card">
+                <div class="fleet-card-icon">✅</div>
+                <div class="fleet-card-label">Active Robots</div>
+                <div class="fleet-card-value" id="activeRobots">2</div>
+                <div class="fleet-card-subtitle" id="activePercentage">66.7% operational</div>
+            </div>
+
+            <div class="fleet-card warning">
+                <div class="fleet-card-icon">🔧</div>
+                <div class="fleet-card-label">Maintenance Required</div>
+                <div class="fleet-card-value" id="maintenanceRobots">1</div>
+                <div class="fleet-card-subtitle" id="maintenanceSince">Since: Oct 31, 10:00 AM</div>
+            </div>
+
+            <div class="fleet-card">
+                <div class="fleet-card-icon">📊</div>
+                <div class="fleet-card-label">Fleet Health</div>
+                <div class="fleet-card-value" id="fleetHealth">67%</div>
+                <div class="progress-bar"><div class="progress-fill" id="healthBar" style="width:67%"></div></div>
+            </div>
+        </div>
+
+        <!-- INDIVIDUAL ROBOTS -->
+        <div class="robots-section">
+            <h3>📍 Robot Status</h3>
+            <div class="robots-grid" id="robotsContainer"></div>
+        </div>
+    </div>
+
+    <div class="footer">© 2025 Nexabot Robotics. All rights reserved.</div>
+
+    <script>
+        // Login check
+        function checkLogin(){
+            const user=localStorage.getItem('bluereleaf_user');
+            if(!user){window.location.href='login.html'; return null;}
+            const userData=JSON.parse(user);
+            // Check if pwd
+            if(userData.username!=='pwd'){
+                alert('Access Denied: Commissioner Dashboard is only for Admin users');
+                window.location.href='operator.html';
+                return null;
+            }
+            return userData;
+        }
+
+        function logout(){
+            if(confirm('Are you sure you want to logout?')){
+                localStorage.removeItem('bluereleaf_user');
+                window.location.href='login.html';
+            }
+        }
+
+        const currentUser=checkLogin();
+        if(currentUser)document.getElementById('username').textContent=currentUser.username.toUpperCase();
+
+        // Fleet Data
+        const fleetData={
+            totalRobots:3,
+            robots:[
+                {
+                    id:'BR-001',
+                    name:'Blue Releaf Robot #1',
+                    status:'active',
+                    battery:87,
+                    location:'Mission Zone A',
+                    lastUpdate:'2 mins ago',
+                    uptime:'12h 45m'
+                },
+                {
+                    id:'BR-002',
+                    name:'Blue Releaf Robot #2',
+                    status:'active',
+                    battery:72,
+                    location:'Mission Zone B',
+                    lastUpdate:'1 min ago',
+                    uptime:'9h 20m'
+                },
+                {
+                    id:'BR-003',
+                    name:'Blue Releaf Robot #3',
+                    status:'maintenance',
+                    battery:35,
+                    location:'Service Center',
+                    maintenanceSince:'Oct 31, 10:00 AM',
+                    issue:'Battery module replacement'
+                }
+            ]
+        };
+
+        // Initialize dashboard
+        function initializeDashboard(){
+            const activeRobots=fleetData.robots.filter(r=>r.status==='active').length;
+            const maintenanceRobots=fleetData.robots.filter(r=>r.status==='maintenance').length;
+            const activePercentage=Math.round((activeRobots/fleetData.totalRobots)*100);
+            const fleetHealth=activePercentage;
+
+            document.getElementById('totalRobots').textContent=fleetData.totalRobots;
+            document.getElementById('activeRobots').textContent=activeRobots;
+            document.getElementById('activePercentage').textContent=`${activePercentage}% operational`;
+            document.getElementById('maintenanceRobots').textContent=maintenanceRobots;
+            document.getElementById('fleetHealth').textContent=`${fleetHealth}%`;
+            document.getElementById('healthBar').style.width=`${fleetHealth}%`;
+
+            // Show alert if maintenance needed
+            if(maintenanceRobots>0){
+                document.getElementById('alertBanner').style.display='flex';
+                document.getElementById('alertTitle').textContent='⚠️ Maintenance Alert';
+                document.getElementById('alertMsg').textContent=`${maintenanceRobots} robot(s) require maintenance`;
+            }
+
+            // Render robot cards
+            renderRobots();
+        }
+
+        function renderRobots(){
+            const container=document.getElementById('robotsContainer');
+            container.innerHTML='';
+
+            fleetData.robots.forEach(robot=>{
+                const card=document.createElement('div');
+                card.className='robot-card';
+                
+                let statusBadge='';
+                if(robot.status==='active'){
+                    statusBadge=`<span class="robot-status active">✓ Active</span>`;
+                } else if(robot.status==='maintenance'){
+                    statusBadge=`<span class="robot-status maintenance">🔧 Maintenance</span>`;
+                } else {
+                    statusBadge=`<span class="robot-status inactive">✕ Inactive</span>`;
+                }
+
+                let robotInfo='';
+                if(robot.status==='active'){
+                    robotInfo=`
+                        <div class="robot-info">
+                            <div>📍 <strong>Location:</strong> ${robot.location}</div>
+                            <div>🔋 <strong>Battery:</strong> ${robot.battery}%</div>
+                            <div>⏱️ <strong>Uptime:</strong> ${robot.uptime}</div>
+                            <div>🕐 <strong>Last Update:</strong> ${robot.lastUpdate}</div>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${robot.battery}%; background:${robot.battery>60?'#4ade80':robot.battery>30?'#fbbf24':'#ef4444'}"></div></div>
+                    `;
+                } else if(robot.status==='maintenance'){
+                    robotInfo=`
+                        <div class="robot-info">
+                            <div>🏥 <strong>Status:</strong> Under Maintenance</div>
+                            <div>📍 <strong>Location:</strong> ${robot.location}</div>
+                            <div>🔧 <strong>Issue:</strong> ${robot.issue}</div>
+                            <div>⏰ <strong>Since:</strong> ${robot.maintenanceSince}</div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML=`
+                    <div class="robot-header">
+                        <div>
+                            <div class="robot-name">${robot.name}</div>
+                            <div style="font-size:0.8em; color:#94a3b8; margin-top:2px;">${robot.id}</div>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    ${robotInfo}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize on load
+        initializeDashboard();
+    </script>
+</body>
+</html>
